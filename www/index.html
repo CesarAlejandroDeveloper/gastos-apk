@@ -62,6 +62,7 @@
   .amt { font-weight:700; color:var(--teal2); white-space:nowrap; }
   .x { background:none; border:1px solid #3a2a2a; color:var(--red); border-radius:8px; width:34px; height:34px; flex:0 0 auto; }
   .empty { text-align:center; color:var(--muted); padding:22px 8px; border:1px dashed var(--line); border-radius:12px; font-size:.9rem; }
+  .okmsg { color:var(--ok); font-size:.9rem; margin:8px 0 0; line-height:1.4; }
   .err { color:var(--red); font-size:.88rem; min-height:1.2em; margin:8px 0 0; }
   #toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,30px); background:#143a23; color:var(--ok); border:1px solid rgba(46,204,113,.5); padding:11px 18px; border-radius:24px; opacity:0; pointer-events:none; transition:.25s; font-size:.92rem; z-index:20; }
   #toast.show { opacity:1; transform:translate(-50%,0); } #toast.bad { background:#3a1612; color:var(--red); border-color:rgba(255,123,107,.5); }
@@ -72,16 +73,20 @@
 <body>
 <div class="wrap">
 
-  <!-- Inicio de sesión -->
+  <!-- Inicio de sesión / crear cuenta -->
   <section id="login" class="login hide">
     <h1>GASTOS · SECTION 6</h1>
-    <p>Inicia sesión con tu usuario de Supabase.</p>
+    <p id="loginSub">Inicia sesión para ver tus gastos.</p>
     <div class="card">
       <div class="field"><label for="em">Correo</label><input id="em" type="email" autocomplete="username" inputmode="email"></div>
       <div class="field"><label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password"></div>
+      <div class="field hide" id="pw2Box"><label for="pw2">Repite la contraseña</label><input id="pw2" type="password" autocomplete="new-password"></div>
       <button class="btn" id="btnLogin">ENTRAR</button>
       <p class="err" id="loginErr"></p>
+      <p class="okmsg hide" id="loginOk"></p>
+      <button class="link" id="btnMode" style="width:100%;margin-top:6px">¿No tienes cuenta? Crear una</button>
     </div>
+    <p style="font-size:.78rem">Cada cuenta es privada: nadie más puede ver tus gastos.</p>
   </section>
 
   <!-- App -->
@@ -242,13 +247,47 @@ $('form').onsubmit = async e => {
 $('prev').onclick = () => { ym = shiftYM(ym, -1); load(); };
 $('next').onclick = () => { ym = shiftYM(ym, 1); load(); };
 $('btnOut').onclick = () => { if (confirm('¿Cerrar sesión?')) { saveSession(null); show('login'); } };
+let signupMode = false;
+function setMode(signup) {
+  signupMode = signup;
+  $('pw2Box').classList.toggle('hide', !signup);
+  $('btnLogin').textContent = signup ? 'CREAR CUENTA' : 'ENTRAR';
+  $('btnMode').textContent = signup ? 'Ya tengo cuenta: iniciar sesión' : '¿No tienes cuenta? Crear una';
+  $('loginSub').textContent = signup ? 'Crea tu cuenta con correo y contraseña.' : 'Inicia sesión para ver tus gastos.';
+  $('pw').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+  $('loginErr').textContent = ''; $('loginOk').classList.add('hide');
+}
+$('btnMode').onclick = () => setMode(!signupMode);
+
+const ERR = { 'Invalid login credentials':'Correo o contraseña incorrectos.', 'User already registered':'Ese correo ya tiene cuenta. Inicia sesión.',
+              'Email not confirmed':'Falta confirmar tu correo: revisa tu bandeja (y spam).' };
+const friendly = m => ERR[m] || m;
+
+async function signUp(email, password) {
+  const r = await fetch(SB_URL + '/auth/v1/signup', { method:'POST', headers:{ apikey: SB_KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ email, password }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'No se pudo crear la cuenta');
+  return j; // con sesión si Supabase no exige confirmar el correo
+}
+
 $('btnLogin').onclick = async () => {
-  const b = $('btnLogin'); b.disabled = true; $('loginErr').textContent = '';
-  try { saveSession(await authCall('password', { email: $('em').value.trim(), password: $('pw').value })); $('pw').value = ''; start(); }
-  catch (e) { $('loginErr').textContent = e.message; }
+  const b = $('btnLogin'); b.disabled = true; $('loginErr').textContent = ''; $('loginOk').classList.add('hide');
+  const email = $('em').value.trim(), password = $('pw').value;
+  try {
+    if (signupMode) {
+      if (!email.includes('@')) throw new Error('Escribe un correo válido.');
+      if (password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+      if (password !== $('pw2').value) throw new Error('Las contraseñas no coinciden.');
+      const j = await signUp(email, password);
+      if (j.access_token) { saveSession(toSession(j)); $('pw').value = $('pw2').value = ''; start(); }
+      else { setMode(false); $('loginOk').textContent = 'Cuenta creada. Te enviamos un correo para confirmarla; ábrelo y luego inicia sesión aquí.'; $('loginOk').classList.remove('hide'); }
+    } else {
+      saveSession(await authCall('password', { email, password })); $('pw').value = ''; start();
+    }
+  } catch (e) { $('loginErr').textContent = friendly(e.message); }
   b.disabled = false;
 };
-$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); });
+[$('pw'), $('pw2')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); }));
 
 function start() { $('date').value = todayStr(); buildChips(); show('app'); load(); }
 if (session) start(); else show('login');
