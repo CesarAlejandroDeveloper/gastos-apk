@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0f">
+<title>Gastos · Section 6</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root { --bg:#0d0d0f; --card:#16161a; --card2:#1b1b20; --line:#2a2a30; --teal:#2e6f7e; --teal2:#52b3c4; --text:#e8e8ea; --muted:#8b8b95; --red:#ff7b6b; --ok:#2ecc71; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { min-height:100vh; padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); background:radial-gradient(700px 300px at 90% -5%, rgba(46,111,126,.22), transparent 60%), var(--bg); }
+  .wrap { max-width:520px; margin:0 auto; padding:14px 16px; }
+  h1 { font-size:1.05rem; letter-spacing:2px; margin:0; color:var(--teal2); }
+  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .link { background:none; border:0; color:var(--muted); font-size:.85rem; padding:6px; }
+  .card { background:linear-gradient(160deg,var(--card2),var(--card)); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+  input, button { font:inherit; }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=number] {
+    width:100%; background:#0d0d0f; border:1px solid #33333b; color:#fff; border-radius:10px; padding:13px 12px; font-size:1rem; color-scheme:dark; }
+  input:focus { outline:none; border-color:var(--teal2); box-shadow:0 0 0 3px rgba(82,179,196,.18); }
+  .field { margin-bottom:12px; }
+  .amount { font-size:2.2rem !important; font-weight:700; text-align:center; letter-spacing:1px; padding:14px 10px !important; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; border:1px solid var(--line); background:#0d0d0f; color:var(--text); border-radius:20px; padding:8px 14px; font-size:.9rem; display:flex; align-items:center; gap:7px; }
+  .chip i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .chip.on { border-color:var(--teal2); background:rgba(82,179,196,.16); }
+  .btn { width:100%; border:0; border-radius:12px; padding:15px; font-weight:700; letter-spacing:1.5px; font-size:.95rem; color:#fff; background:linear-gradient(135deg,var(--teal),#1f4f5b); border:1px solid var(--teal); }
+  .btn:active { transform:scale(.99); }
+  .btn:disabled { opacity:.55; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .monthbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .arrow { width:42px; height:42px; border-radius:50%; border:1px solid var(--teal); background:var(--card); color:var(--teal2); font-size:1.4rem; line-height:1; }
+  .mtitle { text-align:center; }
+  .mtitle b { display:block; font-size:1.2rem; letter-spacing:1px; }
+  .tag { display:inline-block; margin-top:3px; font-size:.62rem; letter-spacing:1.5px; padding:2px 9px; border-radius:20px; border:1px solid; text-transform:uppercase; font-weight:700; }
+  .tag.open { color:var(--ok); border-color:rgba(46,204,113,.5); } .tag.closed { color:#aab4c0; border-color:#3a4048; }
+  .stats { display:grid; grid-template-columns:1.4fr 1fr; gap:10px; margin-bottom:14px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .stat.acc { border-color:var(--teal); background:linear-gradient(160deg,rgba(46,111,126,.3),var(--card)); }
+  .stat small { display:block; font-size:.66rem; letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); }
+  .stat strong { font-size:1.45rem; }
+  .report { font-size:.92rem; line-height:1.45; color:#d0d0d4; border-left:3px solid var(--teal2); }
+  .report b { color:#fff; }
+  .cat { margin-bottom:11px; font-size:.88rem; }
+  .cat .t { display:flex; justify-content:space-between; margin-bottom:4px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
+  .bar { height:7px; border-radius:6px; background:#0d0d0f; border:1px solid #222; overflow:hidden; }
+  .bar div { height:100%; border-radius:6px; }
+  .sec { font-size:.78rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--teal2); margin:4px 2px 10px; }
+  .item { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .day { width:38px; text-align:center; line-height:1.1; flex:0 0 auto; }
+  .day b { display:block; font-size:1.1rem; } .day small { font-size:.6rem; color:var(--muted); letter-spacing:1px; }
+  .info { flex:1; min-width:0; } .info div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .info small { font-size:.75rem; }
+  .amt { font-weight:700; color:var(--teal2); white-space:nowrap; }
+  .x { background:none; border:1px solid #3a2a2a; color:var(--red); border-radius:8px; width:34px; height:34px; flex:0 0 auto; }
+  .empty { text-align:center; color:var(--muted); padding:22px 8px; border:1px dashed var(--line); border-radius:12px; font-size:.9rem; }
+  .err { color:var(--red); font-size:.88rem; min-height:1.2em; margin:8px 0 0; }
+  #toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,30px); background:#143a23; color:var(--ok); border:1px solid rgba(46,204,113,.5); padding:11px 18px; border-radius:24px; opacity:0; pointer-events:none; transition:.25s; font-size:.92rem; z-index:20; }
+  #toast.show { opacity:1; transform:translate(-50%,0); } #toast.bad { background:#3a1612; color:var(--red); border-color:rgba(255,123,107,.5); }
+  .hide { display:none !important; }
+  .login { padding-top:12vh; } .login h1 { font-size:1.4rem; margin-bottom:6px; } .login p { color:var(--muted); margin:0 0 22px; font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Inicio de sesión -->
+  <section id="login" class="login hide">
+    <h1>GASTOS · SECTION 6</h1>
+    <p>Inicia sesión con tu usuario de Supabase.</p>
+    <div class="card">
+      <div class="field"><label for="em">Correo</label><input id="em" type="email" autocomplete="username" inputmode="email"></div>
+      <div class="field"><label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password"></div>
+      <button class="btn" id="btnLogin">ENTRAR</button>
+      <p class="err" id="loginErr"></p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="app" class="hide">
+    <div class="top"><h1>GASTOS</h1><button class="link" id="btnOut">Salir</button></div>
+
+    <form class="card" id="form" autocomplete="off">
+      <div class="field"><label for="amount">Monto ($)</label><input id="amount" class="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required></div>
+      <div class="field"><label>Categoría</label><div class="chips" id="chips"></div></div>
+      <div class="row2">
+        <div class="field"><label for="desc">¿En qué? (opcional)</label><input id="desc" type="text" maxlength="150" placeholder="Ej: Chedraui"></div>
+        <div class="field"><label for="date">Fecha</label><input id="date" type="date" required></div>
+      </div>
+      <button class="btn" id="btnSave" type="submit">GUARDAR GASTO</button>
+    </form>
+
+    <div class="monthbar">
+      <button class="arrow" id="prev" aria-label="Mes anterior">‹</button>
+      <div class="mtitle"><b id="mname"></b><span class="tag" id="mtag"></span></div>
+      <button class="arrow" id="next" aria-label="Mes siguiente">›</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat acc"><small>Total del mes</small><strong id="total">$0.00</strong></div>
+      <div class="stat"><small>Gastos</small><strong id="count">0</strong></div>
+    </div>
+
+    <div class="card report hide" id="report"></div>
+    <div class="card hide" id="cats"></div>
+
+    <div class="sec">Gastos del mes</div>
+    <div id="list"></div>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+// ====== Configuración (la clave publishable es pública por diseño) ======
+const SB_URL = 'https://fleehfezbjnlmcjfijog.supabase.co';
+const SB_KEY = 'sb_publishable_X8HhfkhTieHCbtM_55ia7w_mvZ0FMvW';
+const CATS = { 'Comida':'#e67e22','Bebidas':'#00cec9','Transporte':'#3498db','Escuela':'#f1c40f','Videojuegos':'#9b59b6',
+               'Entretenimiento':'#e84393','Servicios':'#1abc9c','Salud':'#2ecc71','Ropa':'#fd79a8','Otros':'#95a5a6' };
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+const $ = id => document.getElementById(id);
+const money = n => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
+const curYM = () => todayStr().slice(0, 7);
+const shiftYM = (ym, k) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); return d.getFullYear() + '-' + pad(d.getMonth()+1); };
+const label = ym => MESES[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+function el(tag, props = {}, ...kids) {           // crea nodos con textContent: evita inyección de HTML
+  const n = document.createElement(tag);
+  Object.entries(props).forEach(([k, v]) => k === 'style' ? (n.style.cssText = v) : k === 'class' ? (n.className = v) : n.setAttribute(k, v));
+  kids.forEach(k => n.append(k));
+  return n;
+}
+
+// ====== Sesión ======
+let session = JSON.parse(localStorage.getItem('gastos-session') || 'null');
+const saveSession = s => { session = s; s ? localStorage.setItem('gastos-session', JSON.stringify(s)) : localStorage.removeItem('gastos-session'); };
+const toSession = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 });
+
+async function authCall(grant, body) {
+  const r = await fetch(SB_URL + '/auth/v1/token?grant_type=' + grant, { method:'POST', headers:{ apikey: SB_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok || !j.access_token) throw new Error(j.error_description || j.msg || 'No se pudo iniciar sesión');
+  return toSession(j);
+}
+async function refresh() { saveSession(await authCall('refresh_token', { refresh_token: session.refresh_token })); }
+
+async function api(path, opts = {}, retry = true) {
+  if (!session) throw new Error('auth');
+  if (session.expires_at - Date.now() < 60000) { try { await refresh(); } catch (e) { saveSession(null); throw new Error('auth'); } }
+  const r = await fetch(SB_URL + '/rest/v1/expenses' + path, { ...opts, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type':'application/json', ...(opts.headers || {}) } });
+  if (r.status === 401 && retry) { try { await refresh(); } catch (e) { saveSession(null); throw new Error('auth'); } return api(path, opts, false); }
+  if (!r.ok) { let m = 'Error ' + r.status; try { m = (await r.json()).message || m; } catch (e) {} throw new Error(m); }
+  return r.status === 204 || r.headers.get('content-length') === '0' ? null : r.json().catch(() => null);
+}
+
+// ====== UI ======
+let ym = curYM(), cat = 'Comida';
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2300); }
+
+function buildChips() {
+  const box = $('chips'); box.replaceChildren();
+  Object.entries(CATS).forEach(([name, color]) => {
+    const c = el('button', { type:'button', class:'chip' + (name === cat ? ' on' : '') }, el('i', { style:'background:' + color }), name);
+    c.onclick = () => { cat = name; buildChips(); };
+    box.append(c);
+  });
+}
+
+function show(which) { $('login').classList.toggle('hide', which !== 'login'); $('app').classList.toggle('hide', which !== 'app'); }
+
+async function load() {
+  const first = ym + '-01', next = shiftYM(ym, 1) + '-01';
+  $('mname').textContent = label(ym);
+  const closed = ym < curYM();
+  const tag = $('mtag'); tag.textContent = closed ? 'Mes cerrado' : (ym === curYM() ? 'En curso' : 'Próximo'); tag.className = 'tag ' + (closed ? 'closed' : 'open');
+  let rows;
+  try { rows = await api('?select=*&spent_at=gte.' + first + '&spent_at=lt.' + next + '&order=spent_at.desc,id.desc'); }
+  catch (e) { if (e.message === 'auth') { show('login'); return; } toast('No se pudo cargar: ' + (navigator.onLine ? e.message : 'sin internet'), true); return; }
+  rows = rows || [];
+  const total = rows.reduce((s, r) => s + Number(r.amount), 0);
+  $('total').textContent = money(total); $('count').textContent = rows.length;
+
+  // desglose por categoría
+  const by = {}; rows.forEach(r => { by[r.category] = by[r.category] || { qty:0, total:0 }; by[r.category].qty++; by[r.category].total += Number(r.amount); });
+  const sorted = Object.entries(by).sort((a, b) => b[1].total - a[1].total);
+  const cats = $('cats'); cats.replaceChildren(); cats.classList.toggle('hide', !sorted.length);
+  sorted.forEach(([name, v]) => {
+    const color = CATS[name] || '#95a5a6', pct = total ? v.total / total * 100 : 0;
+    cats.append(el('div', { class:'cat' },
+      el('div', { class:'t' }, el('span', {}, el('i', { class:'dot', style:'background:' + color }), name + ' · ' + v.qty), el('b', {}, money(v.total))),
+      el('div', { class:'bar' }, el('div', { style:'width:' + pct.toFixed(1) + '%;background:' + color }))));
+  });
+
+  // reporte de cierre (solo meses terminados)
+  const rep = $('report'); rep.replaceChildren(); rep.classList.toggle('hide', !closed);
+  if (closed) {
+    if (!rows.length) rep.append('No registraste gastos en este mes.');
+    else rep.append('En ', el('b', {}, label(ym)), ' hiciste ', el('b', {}, rows.length + (rows.length === 1 ? ' gasto' : ' gastos')),
+      ' por un total de ', el('b', {}, money(total)), '. Lo que más pesó fue ', el('b', {}, sorted[0][0]), ' (' + money(sorted[0][1].total) + ', ' + Math.round(sorted[0][1].total / total * 100) + '%).');
+  }
+
+  // lista
+  const list = $('list'); list.replaceChildren();
+  if (!rows.length) list.append(el('div', { class:'empty' }, 'Sin gastos en este mes.'));
+  rows.forEach(r => {
+    const d = new Date(r.spent_at + 'T00:00:00'), color = CATS[r.category] || '#95a5a6';
+    const del = el('button', { class:'x', 'aria-label':'Eliminar' }, '✕');
+    del.onclick = async () => {
+      if (!confirm('¿Eliminar "' + r.description + '" por ' + money(r.amount) + '?')) return;
+      try { await api('?id=eq.' + r.id, { method:'DELETE' }); toast('Gasto eliminado'); load(); } catch (e) { toast(e.message, true); }
+    };
+    list.append(el('div', { class:'item' },
+      el('div', { class:'day' }, el('b', {}, String(d.getDate())), el('small', {}, MESES[d.getMonth()].slice(0, 3).toUpperCase())),
+      el('div', { class:'info' }, el('div', {}, r.description), el('small', { style:'color:' + color }, el('i', { class:'dot', style:'background:' + color }), r.category)),
+      el('div', { class:'amt' }, money(r.amount)), del));
+  });
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const amount = parseFloat($('amount').value.replace(',', '.'));
+  if (!(amount > 0)) { toast('Escribe un monto', true); return; }
+  const btn = $('btnSave'); btn.disabled = true;
+  try {
+    await api('', { method:'POST', headers:{ Prefer:'return=minimal' },
+      body: JSON.stringify({ description: ($('desc').value.trim() || cat).slice(0, 150), category: cat, amount: Math.round(amount * 100) / 100, spent_at: $('date').value }) });
+    toast('✔ Guardado: ' + money(amount));
+    $('amount').value = ''; $('desc').value = '';
+    ym = $('date').value.slice(0, 7); load();
+  } catch (err) { if (err.message === 'auth') show('login'); else toast(err.message, true); }
+  btn.disabled = false;
+};
+$('prev').onclick = () => { ym = shiftYM(ym, -1); load(); };
+$('next').onclick = () => { ym = shiftYM(ym, 1); load(); };
+$('btnOut').onclick = () => { if (confirm('¿Cerrar sesión?')) { saveSession(null); show('login'); } };
+$('btnLogin').onclick = async () => {
+  const b = $('btnLogin'); b.disabled = true; $('loginErr').textContent = '';
+  try { saveSession(await authCall('password', { email: $('em').value.trim(), password: $('pw').value })); $('pw').value = ''; start(); }
+  catch (e) { $('loginErr').textContent = e.message; }
+  b.disabled = false;
+};
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); });
+
+function start() { $('date').value = todayStr(); buildChips(); show('app'); load(); }
+if (session) start(); else show('login');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
